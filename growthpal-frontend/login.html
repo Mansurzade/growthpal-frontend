@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthPal — Log in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/shared.css">
+<style>
+html,body { height:100%; }
+body { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; overflow:hidden; }
+
+.bg-grid { position:fixed; inset:0; pointer-events:none; z-index:0; }
+.bg-grid::before { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(140,113,102,.06) 1px,transparent 1px); background-size:100% 38px; }
+.bg-grid::after  { content:''; position:absolute; inset:0; background-image:linear-gradient(90deg,rgba(140,113,102,.06) 1px,transparent 1px); background-size:38px 100%; }
+
+.center { position:relative; z-index:10; width:100%; max-width:440px; padding:24px; display:flex; flex-direction:column; align-items:center; gap:22px; animation:fadeUp .35s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.login-logo { display:flex; align-items:center; gap:8px; text-decoration:none; }
+.login-logo img { width:30px; height:30px; image-rendering:pixelated; }
+.login-logo-text { font-family:'Space Mono',monospace; font-weight:700; font-size:18px; color:var(--accent); }
+
+.window { width:100%; background:var(--bg); border:2px solid var(--border); box-shadow:4px 4px 0 rgba(42,26,8,.18),0 20px 50px rgba(30,27,19,.07); }
+.win-bar { display:flex; align-items:center; justify-content:space-between; padding:9px 14px; background:var(--surface); border-bottom:1px solid var(--border-lt); }
+.win-dots { display:flex; gap:5px; }
+.win-dot { width:9px; height:9px; border-radius:50%; background:var(--border-lt); }
+.win-dot:first-child { background:var(--accent); }
+.win-dot:nth-child(2) { background:var(--border); }
+.win-title { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+
+.tabs { display:flex; border-bottom:1px solid var(--border-lt); }
+.tab { flex:1; padding:12px; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; text-align:center; cursor:pointer; border:none; background:transparent; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .15s; }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); background:var(--bg); }
+
+.win-body { padding:26px; }
+.panel { display:none; flex-direction:column; gap:14px; }
+.panel.active { display:flex; }
+
+.field { display:flex; flex-direction:column; gap:5px; }
+.field label { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.field input { font-family:'Work Sans',sans-serif; font-size:13px; padding:10px 13px; background:#fff; border:1px solid var(--border-lt); color:var(--text); outline:none; transition:border-color .15s; border-radius:0; }
+.field input:focus { border-color:var(--accent); }
+
+.pw-bars { display:flex; gap:3px; margin-top:4px; }
+.pw-bar { flex:1; height:3px; background:var(--surface); transition:background .25s; }
+.pw-bar.weak { background:#BA1A1A; }
+.pw-bar.ok   { background:var(--accent); }
+.pw-bar.good { background:var(--green); }
+
+.agree-row { display:flex; align-items:flex-start; gap:8px; padding:10px 12px; background:var(--surface); border:1px solid var(--border-lt); cursor:pointer; }
+.agree-row input { display:none; }
+.cbox { width:15px; height:15px; flex-shrink:0; border:1.5px solid var(--border-lt); background:#fff; margin-top:1px; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+.agree-row input:checked ~ .cbox { background:var(--accent); border-color:var(--accent); }
+.agree-row input:checked ~ .cbox svg { opacity:1; }
+.cbox svg { width:8px; height:8px; opacity:0; }
+.agree-text { font-size:11px; color:var(--muted); line-height:1.6; }
+.agree-text a { color:var(--accent); text-underline-offset:2px; }
+
+.btn-main { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:13px; background:var(--accent); color:var(--bg); border:none; cursor:pointer; width:100%; transition:opacity .15s; }
+.btn-main:hover { opacity:.88; }
+.btn-ghost { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; padding:13px; background:transparent; color:var(--accent); border:1px solid var(--border-lt); cursor:pointer; width:100%; transition:all .15s; }
+.btn-ghost:hover { border-color:var(--accent); }
+.divider { display:flex; align-items:center; gap:10px; font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted); }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border-lt); }
+
+.error-msg { font-size:12px; color:#BA1A1A; background:#FFF0F0; border:1px solid #FFBABA; padding:8px 12px; display:none; }
+.error-msg.show { display:block; }
+
+.note { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted); text-align:center; opacity:.55; }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<div class="center">
+  <a href="index.html" class="login-logo">
+    <img src="assets/icon.png" alt="GrowthPal">
+    <span class="login-logo-text">GrowthPal</span>
+  </a>
+
+  <div class="window">
+    <div class="win-bar">
+      <div class="win-dots"><div class="win-dot"></div><div class="win-dot"></div><div class="win-dot"></div></div>
+      <span class="win-title">GrowthPal</span>
+      <span></span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Log in</button>
+      <button class="tab"        onclick="switchTab('signup')">Sign up</button>
+    </div>
+    <div class="win-body">
+
+      <!-- LOGIN -->
+      <div class="panel active" id="panel-login">
+        <div class="error-msg" id="login-err"></div>
+        <div class="field"><label>Username</label><input type="text" id="l-user" placeholder="your_username" autocomplete="username"></div>
+        <div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"></div>
+        <button class="btn-main" onclick="doLogin()">Log in →</button>
+        <div class="divider">or</div>
+        <button class="btn-ghost" onclick="switchTab('signup')">Create an account</button>
+      </div>
+
+      <!-- SIGNUP -->
+      <div class="panel" id="panel-signup">
+        <div class="error-msg" id="signup-err"></div>
+        <div class="field"><label>Username</label><input type="text" id="s-user" placeholder="your_username" autocomplete="username"></div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="s-pass" placeholder="••••••••" oninput="checkPw(this)" autocomplete="new-password">
+          <div class="pw-bars"><div class="pw-bar" id="pb1"></div><div class="pw-bar" id="pb2"></div><div class="pw-bar" id="pb3"></div><div class="pw-bar" id="pb4"></div></div>
+        </div>
+        <div class="field"><label>Confirm password</label><input type="password" id="s-pass2" placeholder="••••••••" autocomplete="new-password"></div>
+        <label class="agree-row">
+          <input type="checkbox" id="agree">
+          <div class="cbox"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <span class="agree-text">I agree to the <a href="terms.html" target="_blank">Terms &amp; Privacy Policy</a>.</span>
+        </label>
+        <button class="btn-main" onclick="doSignup()">Create account →</button>
+        <div class="divider">already have an account?</div>
+        <button class="btn-ghost" onclick="switchTab('login')">Log in</button>
+      </div>
+
+    </div>
+  </div>
+  <p class="note">© 2025 GrowthPal · Grow your focus.</p>
+</div>
+
+<script src="assets/shared.js"></script>
+<script>
+// Redirect if already logged in
+if (isLoggedIn()) window.location.href = "focus.html";
+
+function switchTab(t) {
+  document.querySelectorAll(".tab").forEach((el,i) => el.classList.toggle("active", (i===0&&t==="login")||(i===1&&t==="signup")));
+  document.getElementById("panel-login").classList.toggle("active", t==="login");
+  document.getElementById("panel-signup").classList.toggle("active", t==="signup");
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add("show");
+}
+function clearErr(id) { document.getElementById(id).classList.remove("show"); }
+
+function checkPw(input) {
+  const v = input.value;
+  const bars = ["pb1","pb2","pb3","pb4"].map(id => document.getElementById(id));
+  bars.forEach(b => b.className = "pw-bar");
+  if (!v) return;
+  let s = 0;
+  if (v.length >= 6) s++;
+  if (v.length >= 10) s++;
+  if (/[A-Z]|[0-9]/.test(v)) s++;
+  if (/[^A-Za-z0-9]/.test(v)) s++;
+  const cls = s <= 1 ? "weak" : s <= 2 ? "ok" : "good";
+  for (let i = 0; i < s; i++) bars[i].classList.add(cls);
+}
+
+async function doLogin() {
+  clearErr("login-err");
+  const username = document.getElementById("l-user").value.trim();
+  const password = document.getElementById("l-pass").value;
+  if (!username || !password) { showErr("login-err","Please fill all fields."); return; }
+  const btn = document.querySelector("#panel-login .btn-main");
+  btn.textContent = "Logging in..."; btn.disabled = true;
+  const res = await api("/api/auth/login", { method:"POST", body: JSON.stringify({username, password}) });
+  btn.textContent = "Log in →"; btn.disabled = false;
+  if (!res || res.error) { showErr("login-err", res?.error || "Something went wrong."); return; }
+  setAuth(res.token, res.username);
+  window.location.href = "focus.html";
+}
+
+async function doSignup() {
+  clearErr("signup-err");
+  const username = document.getElementById("s-user").value.trim();
+  const password = document.getElementById("s-pass").value;
+  const password2= document.getElementById("s-pass2").value;
+  const agreed   = document.getElementById("agree").checked;
+  if (!username || !password) { showErr("signup-err","Please fill all fields."); return; }
+  if (password !== password2) { showErr("signup-err","Passwords don't match."); return; }
+  if (!agreed) { showErr("signup-err","Please agree to the terms."); return; }
+  const btn = document.querySelector("#panel-signup .btn-main");
+  btn.textContent = "Creating..."; btn.disabled = true;
+  const res = await api("/api/auth/signup", { method:"POST", body: JSON.stringify({username, password}) });
+  btn.textContent = "Create account →"; btn.disabled = false;
+  if (!res || res.error) { showErr("signup-err", res?.error || "Something went wrong."); return; }
+  setAuth(res.token, res.username);
+  window.location.href = "creating-tags.html";
+}
+
+// Enter key
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (document.getElementById("panel-login").classList.contains("active")) doLogin();
+  else doSignup();
+});
+</script>
+</body>
+</html>

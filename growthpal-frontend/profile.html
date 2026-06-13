@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthPal — Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/shared.css">
+<style>
+body { min-height:100vh; }
+.page-wrap { max-width:1000px; margin:0 auto; padding:40px; }
+
+/* PROFILE HEADER */
+.profile-header { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:22px 26px; display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+.profile-left { display:flex; align-items:center; gap:14px; }
+.avatar { width:56px; height:56px; border:2px solid var(--border); background:var(--green-lt); display:flex; align-items:center; justify-content:center; font-size:24px; }
+.uname-big { font-family:'Space Mono',monospace; font-size:20px; font-weight:700; color:var(--accent); margin-bottom:3px; }
+.uname-sub { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+.logout-btn { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:9px 16px; background:transparent; color:var(--mid); border:2px solid var(--border-lt); cursor:pointer; display:flex; align-items:center; gap:7px; transition:all .15s; }
+.logout-btn:hover { border-color:var(--border); color:var(--accent); }
+
+/* GRID */
+.profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+
+/* SECTION CARD */
+.section-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:22px; }
+.sec-title { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:7px; margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid var(--border-lt); }
+
+/* TAG LIST */
+.tag-list { display:flex; flex-direction:column; gap:9px; }
+.tag-item { background:var(--bg); border:2px solid var(--border); padding:11px 13px; display:flex; align-items:center; justify-content:space-between; }
+.tag-item-l { display:flex; align-items:center; gap:9px; }
+.tag-item-l img { width:18px; height:18px; image-rendering:pixelated; }
+.tag-item-name { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; letter-spacing:.5px; }
+.tag-item-info { font-size:11px; color:var(--muted); margin-top:2px; }
+.edit-tag-btn { width:28px; height:28px; border:1px solid var(--border-lt); background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); transition:all .15s; }
+.edit-tag-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* WEB SETTINGS camera toggle */
+.setting-item { margin-bottom:16px; }
+.setting-row  { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.setting-name { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; letter-spacing:.5px; margin-bottom:3px; }
+.setting-desc { font-size:11px; color:var(--muted); line-height:1.5; }
+.toggle { position:relative; width:40px; height:22px; cursor:pointer; flex-shrink:0; }
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-track { position:absolute; inset:0; background:var(--border-lt); border:2px solid var(--border); transition:background .2s; }
+.toggle input:checked + .toggle-track { background:var(--green); }
+.toggle-thumb { position:absolute; top:3px; left:3px; width:12px; height:12px; background:#fff; border:1px solid var(--border); transition:left .2s; }
+.toggle input:checked ~ .toggle-thumb { left:21px; }
+.disclaimer { display:none; margin-top:9px; padding:9px 12px; background:#FFF0F0; border:1px solid #FFBABA; border-left:3px solid #CC0000; font-size:11px; font-style:italic; color:#8B0000; line-height:1.5; }
+.disclaimer.show { display:block; }
+.setting-divider { border:none; border-top:1px solid var(--border-lt); margin:14px 0; }
+
+/* QUOTE */
+.quote-card { margin-top:22px; background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:22px; text-align:center; }
+.quote-text { font-family:'JetBrains Mono',monospace; font-size:11px; font-style:italic; color:var(--muted); line-height:1.7; max-width:460px; margin:0 auto; }
+
+/* MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(42,26,8,.6); z-index:500; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--bg); border:2px solid var(--border); box-shadow:var(--shadow-lg); padding:32px; width:100%; max-width:420px; position:relative; }
+.modal-box h3  { font-family:'Space Mono',monospace; font-size:18px; margin-bottom:18px; }
+.modal-close   { position:absolute; top:12px; right:14px; background:none; border:none; font-size:20px; cursor:pointer; color:var(--mid); }
+.mfl { display:flex; flex-direction:column; gap:4px; margin-bottom:13px; }
+.mfl label { font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+.mfl input, .mfl textarea { width:100%; padding:9px 11px; border:1px solid var(--border-lt); background:#fff; font-family:'Work Sans',sans-serif; font-size:12px; color:var(--text); outline:none; transition:border-color .15s; resize:none; }
+.mfl input:focus, .mfl textarea:focus { border-color:var(--accent); }
+.mfl textarea { min-height:60px; }
+.goal-ctrl { display:flex; align-items:center; border:2px solid var(--border); max-width:150px; }
+.gc-btn { width:30px; height:30px; background:var(--surface); border:none; font-family:'Space Mono',monospace; font-size:13px; cursor:pointer; }
+.gc-btn:first-child { border-right:1px solid var(--border-lt); }
+.gc-btn:last-child  { border-left:1px solid var(--border-lt); }
+.gc-val { flex:1; text-align:center; font-family:'Space Mono',monospace; font-size:13px; font-weight:700; }
+.modal-actions { display:flex; gap:10px; margin-top:16px; }
+.modal-actions button { flex:1; }
+
+/* CONFIRM */
+.confirm-warn { background:#FFF0F0; border:1px solid #FFBABA; border-left:3px solid #CC0000; padding:11px 13px; font-size:12px; color:#8B0000; line-height:1.6; margin-bottom:18px; }
+</style>
+</head>
+<body data-page="profile">
+
+<div class="page-wrap">
+
+  <div class="profile-header">
+    <div class="profile-left">
+      <div class="avatar">🌱</div>
+      <div>
+        <div class="uname-big" id="profileUser">—</div>
+        <div class="uname-sub" id="profileLevel">Level 1 — Seedling</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 2H2v9h2.5M8 9l3-2.5L8 4M11 6.5H5"/></svg>
+      Log out
+    </button>
+  </div>
+
+  <div class="profile-grid">
+
+    <!-- WEB SETTINGS -->
+    <div class="section-card">
+      <div class="sec-title">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="6.5" cy="6.5" r="5.2"/><path d="M6.5 2.5v2M6.5 8.5v2M2.5 6.5h2M8.5 6.5h2"/></svg>
+        Web Settings
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">YOUR HARVEST TAGS</div>
+      <div class="tag-list" id="tagList">
+        <div style="font-size:13px;color:var(--muted);padding:12px">Loading tags…</div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT SETTINGS -->
+    <div class="section-card">
+      <div class="sec-title">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="4" width="11" height="6.5" rx="1"/><path d="M3.5 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><circle cx="6.5" cy="7" r="1.2"/></svg>
+        Account Settings
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Camera Access</div>
+            <div class="setting-desc">Enables focus tracking. All data processed locally on your device.</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="camToggle" checked onchange="handleCamToggle()">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="disclaimer" id="camDisclaimer">Warning: Camera is currently disabled. You won't appear on the leaderboard.</div>
+      </div>
+
+      <hr class="setting-divider">
+
+      <div class="setting-item">
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Leaderboard</div>
+            <div class="setting-desc">Camera must be enabled to appear on the global leaderboard.</div>
+          </div>
+          <span class="tier-badge tier-1" id="lbStatus" style="font-size:9px">ACTIVE</span>
+        </div>
+      </div>
+
+      <hr class="setting-divider">
+
+      <div class="setting-item">
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Account</div>
+            <div class="setting-desc">Delete your account and all associated data. This cannot be undone.</div>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="margin-top:10px;font-size:9px;padding:7px 12px;width:100%" onclick="alert('Contact us at growthpal.focus@gmail.com to delete your account.')">Delete account</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="quote-card">
+    <div style="font-size:18px;margin-bottom:8px">🌿</div>
+    <p class="quote-text">"The best time to plant a focus tree was 20 minutes ago. The second best time is now."</p>
+  </div>
+</div>
+
+<!-- EDIT TAG MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeEdit()">×</button>
+    <h3>Edit Tag</h3>
+    <input type="hidden" id="editTagId">
+    <div class="mfl"><label>Tag Name</label><input type="text" id="editName"></div>
+    <div class="mfl"><label>Description</label><textarea id="editDesc"></textarea></div>
+    <div class="mfl">
+      <label>Weekly Focus Goal (hours)</label>
+      <div class="goal-ctrl">
+        <button class="gc-btn" onclick="changeGc(-0.5)">−</button>
+        <div class="gc-val" id="gcVal">0</div>
+        <button class="gc-btn" onclick="changeGc(0.5)">+</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeEdit()">Cancel</button>
+      <button class="btn btn-rust"    onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="cancelConfirm()">×</button>
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <div class="confirm-warn" id="confirmWarn"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="cancelConfirm()">No, cancel</button>
+      <button class="btn btn-rust"    onclick="doConfirm()">Yes, continue</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shared.js"></script>
+<script>
+if (!requireAuth()) throw new Error("Redirect");
+
+let userTags = [];
+let pendingAction = null;
+
+document.addEventListener("DOMContentLoaded", async () => {
+  // Profile info
+  const me = await api("/api/auth/me");
+  if (me) document.getElementById("profileUser").textContent = me.username;
+  const stats = await api("/api/stats");
+  if (stats) {
+    const tier = getLevelTier(stats.level||1);
+    document.getElementById("profileLevel").textContent = `Level ${stats.level||1} — ${tier.name} · ${stats.streak_days||0} day streak 🔥`;
+  }
+  // Tags
+  const tags = await api("/api/tags");
+  if (tags) {
+    userTags = tags;
+    renderTags(tags);
+  }
+});
+
+function renderTags(tags) {
+  const fruits = {working:"pear",reading:"strawberry",drawing:"apple"};
+  const colors = {working:"var(--working)",reading:"var(--reading)",drawing:"var(--drawing)"};
+  document.getElementById("tagList").innerHTML = tags.map(t => `
+    <div class="tag-item">
+      <div class="tag-item-l">
+        <img src="assets/${fruits[t.key]||"pear"}.png" alt="">
+        <div>
+          <div class="tag-item-name" style="color:${colors[t.key]||"var(--text)"}">${t.name}</div>
+          <div class="tag-item-info">${t.description||"—"} · Goal: ${t.weekly_goal_hours||0} hrs/week</div>
+        </div>
+      </div>
+      <button class="edit-tag-btn" onclick="openEdit(${t.id},'${t.name.replace(/'/g,"\\'")}','${(t.description||"").replace(/'/g,"\\'")}',${t.weekly_goal_hours||0})">✎</button>
+    </div>`).join("");
+}
+
+function openEdit(id, name, desc, goal) {
+  document.getElementById("editTagId").value  = id;
+  document.getElementById("editName").value   = name;
+  document.getElementById("editDesc").value   = desc;
+  document.getElementById("gcVal").textContent = goal;
+  document.getElementById("editModal").classList.add("open");
+}
+function closeEdit() { document.getElementById("editModal").classList.remove("open"); }
+function changeGc(delta) {
+  const el = document.getElementById("gcVal");
+  let v = parseFloat(el.textContent)||0;
+  v = Math.max(0, Math.round((v+delta)*2)/2);
+  el.textContent = v;
+}
+async function saveEdit() {
+  const id   = document.getElementById("editTagId").value;
+  const name = document.getElementById("editName").value.trim();
+  const desc = document.getElementById("editDesc").value.trim();
+  const goal = parseFloat(document.getElementById("gcVal").textContent)||0;
+  await api(`/api/tags/${id}`, { method:"PUT", body: JSON.stringify({name,description:desc,weekly_goal_hours:goal}) });
+  const tags = await api("/api/tags");
+  if (tags) { userTags = tags; renderTags(tags); }
+  closeEdit();
+}
+
+// Camera toggle
+function handleCamToggle() {
+  const cb = document.getElementById("camToggle");
+  if (!cb.checked) {
+    cb.checked = true;
+    pendingAction = "disable";
+    document.getElementById("confirmTitle").textContent = "Disable camera?";
+    document.getElementById("confirmWarn").innerHTML = "If you disable camera access, <strong>you won't appear on the leaderboard.</strong> To re-join the leaderboard, your level will reset to Level 1. Are you sure?";
+    document.getElementById("confirmModal").classList.add("open");
+  } else {
+    cb.checked = false;
+    pendingAction = "enable";
+    document.getElementById("confirmTitle").textContent = "Re-enable camera?";
+    document.getElementById("confirmWarn").innerHTML = "Re-enabling camera will bring you back to the leaderboard, <strong>but your level will reset to Level 1.</strong> All other stats are kept. Are you sure?";
+    document.getElementById("confirmModal").classList.add("open");
+  }
+}
+async function doConfirm() {
+  const cb = document.getElementById("camToggle");
+  if (pendingAction === "disable") {
+    cb.checked = false;
+    document.getElementById("camDisclaimer").classList.add("show");
+    document.getElementById("lbStatus").textContent = "INACTIVE";
+    document.getElementById("lbStatus").className   = "tier-badge tier-4";
+    await api("/api/settings", { method:"PUT", body: JSON.stringify({camera_enabled:false}) });
+  } else {
+    cb.checked = true;
+    document.getElementById("camDisclaimer").classList.remove("show");
+    document.getElementById("lbStatus").textContent = "ACTIVE";
+    document.getElementById("lbStatus").className   = "tier-badge tier-1";
+    await api("/api/settings", { method:"PUT", body: JSON.stringify({camera_enabled:true}) });
+  }
+  cancelConfirm();
+}
+function cancelConfirm() { document.getElementById("confirmModal").classList.remove("open"); pendingAction = null; }
+
+function doLogout() { clearAuth(); window.location.href = "index.html"; }
+</script>
+</body>
+</html>
+<style>
+@media (max-width: 900px) {
+  .profile-grid { grid-template-columns: 1fr; }
+  .profile-header { flex-direction: column; align-items: flex-start; gap: 14px; }
+}
+@media (max-width: 600px) {
+  .profile-left { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+</style>

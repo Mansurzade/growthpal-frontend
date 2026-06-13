@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthPal — Grow your focus. Harvest your time.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/shared.css">
+<style>
+section { padding: 80px 0; }
+
+/* HERO */
+.hero { padding: 80px 0 60px; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.hero-eye { font-family: 'JetBrains Mono',monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent2); margin-bottom: 16px; display: block; }
+.hero h1 { font-size: 50px; letter-spacing: -1px; margin-bottom: 20px; line-height: 1.1; }
+.hero h1 .hl { color: var(--accent2); }
+.hero p { font-size: 17px; color: var(--mid); max-width: 440px; margin-bottom: 28px; }
+.hero-btns { display: flex; gap: 12px; }
+.device-wrap { border: 3px solid var(--border); background: var(--green-lt); padding: 16px; box-shadow: var(--shadow-lg); position: relative; }
+.device-wrap img { width: 100%; display: block; border: 2px solid var(--border); }
+.device-badge { position: absolute; top: -14px; right: -14px; background: var(--accent); border: 2px solid var(--border); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.device-badge svg { width: 22px; height: 22px; }
+
+/* PROBLEM/SOLUTION */
+.ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.ps-card { padding: 40px; border: 2px solid var(--border); box-shadow: var(--shadow); }
+.ps-card.prob { background: var(--pink); }
+.ps-card.sol  { background: var(--green-lt); }
+.ps-label { font-family: 'JetBrains Mono',monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; display: block; }
+.prob .ps-label { color: var(--accent); }
+.sol  .ps-label { color: var(--green); }
+.ps-card h2 { font-size: 26px; margin-bottom: 14px; }
+.ps-card p  { font-size: 14px; color: var(--mid); }
+
+/* HOW IT WORKS */
+.steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; border: 2px solid var(--border); box-shadow: var(--shadow-lg); }
+.step { padding: 36px 28px; border-right: 1px solid var(--border-lt); }
+.step:last-child { border-right: none; }
+.step-num { font-family: 'JetBrains Mono',monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+.step h3 { font-size: 18px; margin-bottom: 10px; }
+.step p { font-size: 14px; color: var(--mid); }
+
+/* FRUITS */
+.fruits-section { background: var(--surface); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 48px; }
+.fruits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.fruits-visual { display: flex; gap: 16px; justify-content: center; }
+.fruit-card { background: var(--bg); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 16px 12px; text-align: center; min-width: 80px; }
+.fruit-card img { width: 56px; height: 56px; image-rendering: pixelated; display: block; margin: 0 auto 8px; }
+.fruit-label { font-family: 'JetBrains Mono',monospace; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.fruits-text h2 { font-size: 28px; margin-bottom: 14px; }
+.fruits-text p  { font-size: 14px; color: var(--mid); margin-bottom: 20px; }
+.tags-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* AI */
+.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.ai-left { background: #fff; padding: 36px; border: 2px solid var(--border); box-shadow: var(--shadow); }
+.ai-right { background: var(--green-lt); padding: 36px; border: 2px solid var(--border); box-shadow: var(--shadow); }
+.ai-label { font-family: 'JetBrains Mono',monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; display: block; }
+.ai-left .ai-label { color: var(--accent); }
+.ai-right .ai-label { color: var(--green); }
+.ai-left h2, .ai-right h2 { font-size: 22px; margin-bottom: 10px; }
+.ai-left p, .ai-right p { font-size: 13px; color: var(--mid); margin-bottom: 18px; }
+.quote-line { background: var(--bg); border-left: 3px solid var(--accent2); padding: 12px 14px; font-style: italic; font-size: 13px; color: var(--mid); margin-bottom: 12px; }
+.chat-demo { background: var(--bg); border: 2px solid var(--border); padding: 14px; }
+.chat-b { padding: 9px 12px; border: 1px solid var(--border); font-size: 12px; margin-bottom: 8px; max-width: 85%; line-height: 1.5; }
+.chat-b.bot { background: #fff; }
+.chat-b.user { background: var(--accent); color: var(--bg); margin-left: auto; }
+.chat-who { font-family: 'JetBrains Mono',monospace; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; opacity: .6; display: block; margin-bottom: 3px; }
+
+/* CTA */
+.cta-box { background: var(--green); border: 2px solid var(--border); box-shadow: var(--shadow-lg); text-align: center; padding: 68px 40px; }
+.cta-box h2 { font-size: 36px; color: var(--bg); margin-bottom: 14px; }
+.cta-box p { font-size: 16px; color: var(--green-lt); max-width: 460px; margin: 0 auto 26px; }
+</style>
+</head>
+<body data-page="landing">
+
+<section class="hero">
+  <div class="container hero-grid reveal">
+    <div>
+      <span class="hero-eye">// Focus tracking · AI coach · Gamified growth</span>
+      <h1>Grow your focus,<br><span class="hl">harvest your time.</span></h1>
+      <p>GrowthPal turns every work session into a fruit in your garden. Stay present, earn your harvest, watch your garden grow.</p>
+      <div class="hero-btns">
+        <a href="login.html" class="btn btn-cream" id="hero-cta">START GROWING</a>
+        <a href="#how" class="btn btn-outline">HOW IT WORKS</a>
+      </div>
+    </div>
+    <div>
+      <div class="device-wrap">
+        <div class="device-badge">
+          <svg viewBox="0 0 22 22" fill="none" stroke="#FDF5E8" stroke-width="1.8">
+            <circle cx="11" cy="11" r="3"/><path d="M18 11a7 7 0 0 0-14 0"/>
+          </svg>
+        </div>
+        <img src="assets/device.png" alt="GrowthPal device — NeoPixel ring, OLED display">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="container reveal">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">// How it works</p>
+    <h2 style="font-size:32px;margin-bottom:32px">Three steps to a fuller garden</h2>
+    <div class="steps-grid">
+      <div class="step" style="background:var(--surface)">
+        <p class="step-num">01 —</p>
+        <h3>Choose your tag</h3>
+        <p>Work, Reading, Drawing — each session type has its own fruit. Set a weekly goal and start your timer.</p>
+      </div>
+      <div class="step" style="background:#fff">
+        <p class="step-num">02 —</p>
+        <h3>Stay present</h3>
+        <p>The camera tracks whether you're actually at your desk. Your focus percentage determines the size of your harvest.</p>
+      </div>
+      <div class="step" style="background:var(--green-lt)">
+        <p class="step-num">03 —</p>
+        <h3>Earn your fruit</h3>
+        <p>Complete sessions earn fruit for your garden. Build streaks, level up, and climb the leaderboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container ps-grid reveal">
+    <div class="ps-card prob">
+      <span class="ps-label">// The problem</span>
+      <h2>Modern work kills focus silently.</h2>
+      <p>Notifications, endless feeds, and digital noise fragment your best hours. You log four hours of "work" — but how much was real focus?</p>
+    </div>
+    <div class="ps-card sol">
+      <span class="ps-label">// Our answer</span>
+      <h2>GrowthPal makes focus honest.</h2>
+      <p>Camera presence tracking measures actual desk time, not logged time. Your harvest reflects reality — and over time, reality improves.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container reveal">
+    <div class="fruits-section">
+      <div class="fruits-grid">
+        <div class="fruits-visual">
+          <div class="fruit-card">
+            <img src="assets/pear.png" alt="pear">
+            <div class="fruit-label">Work</div>
+          </div>
+          <div class="fruit-card">
+            <img src="assets/strawberry.png" alt="strawberry">
+            <div class="fruit-label">Reading</div>
+          </div>
+          <div class="fruit-card">
+            <img src="assets/apple.png" alt="apple">
+            <div class="fruit-label">Drawing</div>
+          </div>
+        </div>
+        <div class="fruits-text">
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">// The harvest system</p>
+          <h2>Every session grows something real.</h2>
+          <p>30+ focus minutes earns a big fruit (3 spots). 20–29 earns a medium (2 spots). 10–19 earns a small (1 spot). Partial sessions aren't lost — they carry over as credit to your next session.</p>
+          <div class="tags-row">
+            <span class="tag-chip working"><span class="tag-dot working"></span>Work</span>
+            <span class="tag-chip reading"><span class="tag-dot reading"></span>Reading</span>
+            <span class="tag-chip drawing"><span class="tag-dot drawing"></span>Drawing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container reveal">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">// AI coach</p>
+    <h2 style="font-size:32px;margin-bottom:28px">Harvest Bot knows your patterns.</h2>
+    <div class="ai-grid">
+      <div class="ai-left">
+        <span class="ai-label">// Insights</span>
+        <h2>Data-driven coaching</h2>
+        <p>Harvest Bot reads your session history and tells you what's actually happening — not generic advice, your specific patterns.</p>
+        <div class="quote-line">"Your Wednesday mornings average 91% presence — your strongest window."</div>
+        <div class="quote-line">"14-day streak. One more week to your next milestone."</div>
+      </div>
+      <div class="ai-right">
+        <span class="ai-label">// Natural conversation</span>
+        <h2>Just ask</h2>
+        <p>Ask anything about your data in plain language. Harvest Bot answers from your actual numbers.</p>
+        <div class="chat-demo">
+          <div class="chat-b bot"><span class="chat-who">HARVEST-BOT</span>Hello! I'm Harvest Bot. How can I help you today?</div>
+          <div class="chat-b user"><span class="chat-who">YOU</span>How many hours did I focus this week?</div>
+          <div class="chat-b bot"><span class="chat-who">HARVEST-BOT</span>8h 42m this week — 87% average presence. Wednesday was your strongest day.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container reveal">
+    <div class="cta-box">
+      <h2>Ready to start growing?</h2>
+      <p>Create your account and plant your first seed. Your garden is waiting.</p>
+      <a href="login.html" class="btn btn-cream" id="cta-bottom">CREATE YOUR ACCOUNT</a>
+    </div>
+  </div>
+</section>
+
+<script src="assets/shared.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (isLoggedIn()) {
+    document.getElementById("hero-cta").textContent  = "GO TO DASHBOARD";
+    document.getElementById("hero-cta").href         = "focus.html";
+    document.getElementById("cta-bottom").textContent = "GO TO DASHBOARD";
+    document.getElementById("cta-bottom").href        = "focus.html";
+  }
+});
+</script>
+</body>
+</html>
+<style>
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .hero h1 { font-size: 34px; }
+  .device-wrap { max-width: 360px; margin: 0 auto; }
+  .ps-grid { grid-template-columns: 1fr; }
+  .ai-grid { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .step { border-right: none; border-bottom: 1px solid var(--border-lt); }
+  .fruits-grid { grid-template-columns: 1fr; gap: 28px; }
+  .fruits-visual { flex-wrap: wrap; justify-content: center; }
+  .xp-grid { grid-template-columns: 1fr; }
+  .tools-grid { grid-template-columns: 1fr; }
+  section { padding: 48px 0; }
+  .cta-box h2 { font-size: 26px; }
+}
+@media (max-width: 600px) {
+  .hero h1 { font-size: 26px; }
+  .hero-btns { flex-direction: column; gap: 10px; }
+  .hero-btns .btn { text-align: center; }
+}
+</style>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthPal — Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/shared.css">
+<style>
+body { min-height:100vh; }
+.page-wrap { max-width:1100px; margin:0 auto; padding:40px; }
+
+/* FILTERS */
+.filter-row { display:flex; align-items:center; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+.filter-lbl { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-right:4px; white-space:nowrap; }
+.filter-group { display:flex; }
+.f-btn { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:7px 13px; border:2px solid var(--border-lt); background:var(--bg); color:var(--muted); cursor:pointer; margin-right:-2px; transition:all .15s; display:flex; align-items:center; gap:5px; }
+.f-btn img { width:13px; height:13px; image-rendering:pixelated; }
+.f-btn.active { background:var(--accent); color:var(--bg); border-color:var(--border); z-index:1; }
+.f-btn:hover:not(.active) { border-color:var(--border); color:var(--mid); }
+.period-group { display:flex; margin-left:auto; }
+
+/* STATS */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); border:2px solid var(--border); box-shadow:var(--shadow); margin-bottom:20px; }
+.stat-c { background:var(--surface); padding:18px; border-right:1px solid var(--border-lt); }
+.stat-c:last-child { border-right:none; }
+.stat-lbl { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); margin-bottom:5px; }
+.stat-val { font-family:'Space Mono',monospace; font-size:20px; font-weight:700; }
+.stat-sub { font-size:11px; color:var(--muted); margin-top:3px; }
+
+/* CHART */
+.chart-section { display:grid; grid-template-columns:1fr 260px; gap:14px; margin-bottom:20px; }
+.chart-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:18px; }
+.chart-title { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.bar-chart { display:flex; align-items:flex-end; gap:6px; height:130px; padding-bottom:22px; position:relative; border-left:1px solid var(--border-lt); border-bottom:1px solid var(--border-lt); }
+.bar-grp { flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+.bar { width:100%; background:var(--green); border:1px solid var(--border); transition:height .5s ease; }
+.bar.hl { background:var(--accent); }
+.bar-day { font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--muted); position:absolute; bottom:-18px; letter-spacing:.5px; text-transform:uppercase; }
+.dist-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:18px; }
+.dist-title { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+.dist-item { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.dist-col { width:10px; height:10px; flex-shrink:0; }
+.dist-name { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600; flex:1; }
+.dist-bar-bg { height:3px; flex:1; background:var(--surface2); }
+.dist-bar-fill { height:100%; }
+.dist-pct { font-family:'Space Mono',monospace; font-size:12px; font-weight:700; color:var(--accent); }
+
+/* LOGS */
+.logs-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); }
+.logs-head { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:2px solid var(--border-lt); }
+.logs-title { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+table { width:100%; border-collapse:collapse; }
+th { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; text-align:left; padding:11px 14px; border-bottom:2px solid var(--border); color:var(--accent); }
+td { padding:11px 14px; font-size:12px; border-bottom:1px solid var(--border-lt); }
+td.date-col { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); }
+td.dur-col  { font-family:'Space Mono',monospace; font-size:12px; font-weight:700; }
+.success-bar { display:flex; gap:2px; align-items:center; }
+.s-seg { width:5px; height:10px; background:var(--border-lt); }
+.s-seg.fill  { background:var(--green); }
+.s-seg.mid   { background:var(--accent2); }
+.s-pct { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted); margin-left:5px; }
+.fruit-count { display:flex; align-items:center; gap:3px; }
+.fruit-count img { width:13px; height:13px; image-rendering:pixelated; }
+.fruit-count span { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:var(--mid); }
+.empty-state { text-align:center; padding:40px; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body data-page="progress">
+
+<div class="page-wrap">
+  <h1 style="font-size:38px;letter-spacing:-1px;margin-bottom:24px">Progress</h1>
+
+  <div class="filter-row">
+    <div class="filter-group">
+      <span class="filter-lbl">TAGS:</span>
+      <button class="f-btn active" onclick="filterTag(this,'all')">⊞ All</button>
+      <button class="f-btn" onclick="filterTag(this,'working')"><img src="assets/pear.png" alt="">Work</button>
+      <button class="f-btn" onclick="filterTag(this,'reading')"><img src="assets/strawberry.png" alt="">Reading</button>
+      <button class="f-btn" onclick="filterTag(this,'drawing')"><img src="assets/apple.png" alt="">Drawing</button>
+    </div>
+    <div class="period-group">
+      <button class="f-btn active" onclick="filterPeriod(this,'weekly')">Weekly</button>
+      <button class="f-btn" onclick="filterPeriod(this,'monthly')">Monthly</button>
+      <button class="f-btn" onclick="filterPeriod(this,'alltime')">All Time</button>
+    </div>
+  </div>
+
+  <div class="stats-row reveal">
+    <div class="stat-c"><div class="stat-lbl">Focus Hours</div><div class="stat-val" id="sFocus">—</div><div class="stat-sub" id="sFocusSub">Loading…</div></div>
+    <div class="stat-c"><div class="stat-lbl">Success Rate</div><div class="stat-val" id="sSuccess">—</div><div class="stat-sub">Presence average</div></div>
+    <div class="stat-c"><div class="stat-lbl">Focus Streak</div><div class="stat-val" id="sStreak">—</div><div class="stat-sub" id="sStreakSub">Keep it going</div></div>
+    <div class="stat-c"><div class="stat-lbl">Peak Hours</div><div class="stat-val" id="sPeak">—</div><div class="stat-sub">Best focus window</div></div>
+  </div>
+
+  <div class="chart-section reveal">
+    <div class="chart-card">
+      <div class="chart-title"><span>Weekly Focus Overview</span><span id="chartDate" style="color:var(--muted);font-size:9px"></span></div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+    <div class="dist-card">
+      <div class="dist-title">Tag Distribution</div>
+      <div id="distItems"></div>
+    </div>
+  </div>
+
+  <div class="logs-card reveal">
+    <div class="logs-head">
+      <span class="logs-title">Recent Focus Logs</span>
+    </div>
+    <table>
+      <thead><tr><th>DATE</th><th>TAG</th><th>DURATION</th><th>SUCCESS RATE</th><th>FRUIT</th></tr></thead>
+      <tbody id="logsBody"><tr><td colspan="5" class="empty-state">Loading logs…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="assets/shared.js"></script>
+<script>
+if (!requireAuth()) throw new Error("Redirect");
+
+let allSessions = [];
+let currentTag  = "all";
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const stats = await api("/api/stats");
+  if (!stats) return;
+  allSessions = stats.recent_sessions || [];
+  renderStats(stats);
+  renderLogs(allSessions);
+  renderChart(allSessions);
+  renderDist(allSessions);
+  // Chart date range
+  const now = new Date();
+  const w = (d) => d.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"});
+  const weekAgo = new Date(now - 7*86400000);
+  document.getElementById("chartDate").textContent = w(weekAgo) + " – " + w(now);
+});
+
+function renderStats(stats) {
+  document.getElementById("sFocus").textContent   = (stats.weekly_focus_hours||0).toFixed(1) + " hrs";
+  document.getElementById("sFocusSub").textContent = "This week";
+  const sessions = stats.recent_sessions || [];
+  const avgPres = sessions.length ? Math.round(sessions.reduce((a,s)=>a+(s.presence_pct||100),0)/sessions.length) : 100;
+  document.getElementById("sSuccess").textContent  = avgPres + "%";
+  document.getElementById("sStreak").textContent   = (stats.streak_days||0) + " days";
+  document.getElementById("sPeak").textContent     = "09:00";
+}
+
+function renderLogs(sessions) {
+  const tbody = document.getElementById("logsBody");
+  const filtered = currentTag === "all" ? sessions : sessions.filter(s => s.tag_key === currentTag);
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No sessions yet. Start your first harvest!</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.slice(0,30).map(s => {
+    const dt = new Date(s.started_at);
+    const dateStr = dt.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"})
+      + " - " + dt.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    const dur = s.duration_sec || 0;
+    const durStr = String(Math.floor(dur/3600)).padStart(2,"0") + ":" + String(Math.floor((dur%3600)/60)).padStart(2,"0") + ":" + String(dur%60).padStart(2,"0");
+    const pres = Math.round(s.presence_pct || 100);
+    const segs = Array.from({length:5},(_,i)=>{
+      const p=(i+1)*20; let cls="s-seg"; if(pres>=p) cls+=(pres>=80?" fill":" mid"); return `<div class="${cls}"></div>`;
+    }).join("");
+    const fruit = s.fruit_size ? `<div class="fruit-count"><img src="assets/${s.tag_key==="working"?"pear":s.tag_key==="reading"?"strawberry":"apple"}.png" alt=""><span>×1</span></div>` : "—";
+    return `<tr>
+      <td class="date-col">${dateStr}</td>
+      <td><span class="tag-chip ${s.tag_key||""}">${s.tag_name||"—"}</span></td>
+      <td class="dur-col">${durStr}</td>
+      <td><div class="success-bar">${segs}<span class="s-pct">${pres}%</span></div></td>
+      <td>${fruit}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderChart(sessions) {
+  const now = new Date();
+  const days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  const dayData = Array.from({length:7},(_,i)=>{
+    const d = new Date(now - (6-i)*86400000);
+    const dayName = days[d.getDay()];
+    const dayStr  = d.toISOString().slice(0,10);
+    const total   = sessions.filter(s=>s.started_at?.slice(0,10)===dayStr).reduce((a,s)=>a+(s.focus_min||0)/60,0);
+    return { day: dayName, h: total, highlight: i === 6 };
+  });
+  const max = Math.max(...dayData.map(d=>d.h), 1);
+  const chart = document.getElementById("barChart");
+  chart.innerHTML = dayData.map(d=>`
+    <div class="bar-grp">
+      <div class="bar${d.highlight?" hl":""}" style="height:${Math.max(2,(d.h/max)*100)}%"></div>
+      <span class="bar-day">${d.day}</span>
+    </div>`).join("");
+}
+
+function renderDist(sessions) {
+  const total = sessions.length || 1;
+  const wPct = Math.round(sessions.filter(s=>s.tag_key==="working").length/total*100);
+  const rPct = Math.round(sessions.filter(s=>s.tag_key==="reading").length/total*100);
+  const dPct = 100 - wPct - rPct;
+  document.getElementById("distItems").innerHTML = [
+    {name:"Work",    color:"#C4940A", pct:wPct},
+    {name:"Reading", color:"#8B1A1A", pct:rPct},
+    {name:"Drawing", color:"#3B5E1E", pct:dPct}
+  ].map(d=>`
+    <div class="dist-item">
+      <div class="dist-col" style="background:${d.color}"></div>
+      <div class="dist-name">${d.name}</div>
+      <div class="dist-bar-bg"><div class="dist-bar-fill" style="width:${d.pct}%;background:${d.color}"></div></div>
+      <div class="dist-pct">${d.pct}%</div>
+    </div>`).join("");
+}
+
+function filterTag(btn, tag) {
+  document.querySelectorAll(".filter-group .f-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  currentTag = tag;
+  renderLogs(allSessions);
+}
+function filterPeriod(btn, period) {
+  document.querySelectorAll(".period-group .f-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderChart(allSessions);
+}
+</script>
+</body>
+</html>
+<style>
+@media (max-width: 900px) {
+  .filter-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .period-group { margin-left: 0; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .stat-c:nth-child(2) { border-right: none; }
+  .stat-c:nth-child(3) { border-top: 1px solid var(--border-lt); }
+  .chart-section { grid-template-columns: 1fr; }
+  table { min-width: 500px; }
+  .logs-card { overflow-x: auto; }
+}
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .stat-c { border-right: none; border-bottom: 1px solid var(--border-lt); }
+}
+</style>

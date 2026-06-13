@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthPal — Set up your tags</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/shared.css">
+<style>
+body { min-height:100vh; }
+.page-wrap { max-width:1080px; margin:0 auto; padding:48px 40px; }
+
+.step-badge { background:var(--accent); color:var(--bg); display:inline-block; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:5px 12px; margin-bottom:18px; }
+.page-title { font-size:38px; font-weight:700; letter-spacing:-0.5px; margin-bottom:10px; }
+.page-desc  { font-size:15px; color:var(--muted); margin-bottom:36px; max-width:500px; }
+
+.tags-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px; margin-bottom:36px; }
+
+.tag-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:18px; }
+.tc-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; padding-bottom:9px; border-bottom:1px solid var(--border-lt); }
+.tc-id { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:5px; }
+.tc-id img { width:18px; height:18px; image-rendering:pixelated; }
+.del-btn { width:22px; height:22px; border:1px solid var(--border-lt); background:var(--bg); cursor:pointer; font-size:11px; color:var(--muted); display:flex; align-items:center; justify-content:center; transition:all .15s; }
+.del-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+.fl { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; }
+.fl label { font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+.fl input, .fl textarea { width:100%; padding:8px 10px; border:1px solid var(--border-lt); background:#fff; font-family:'Work Sans',sans-serif; font-size:12px; color:var(--text); outline:none; transition:border-color .15s; resize:none; }
+.fl input:focus, .fl textarea:focus { border-color:var(--accent); }
+.fl input[readonly], .fl textarea[readonly] { background:var(--surface); color:var(--mid); cursor:default; }
+.fl textarea { min-height:52px; }
+
+.goal-wrap { display:flex; flex-direction:column; gap:4px; }
+.goal-wrap label { font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+.goal-ctrl { display:flex; align-items:center; border:2px solid var(--border); }
+.goal-btn { width:32px; height:32px; background:var(--surface); border:none; font-family:'Space Mono',monospace; font-size:14px; cursor:pointer; color:var(--text); }
+.goal-btn:first-child { border-right:1px solid var(--border-lt); }
+.goal-btn:last-child  { border-left:1px solid var(--border-lt); }
+.goal-val { flex:1; text-align:center; font-family:'Space Mono',monospace; font-size:16px; font-weight:700; }
+
+.add-card { border:2px dashed var(--border-lt); background:transparent; box-shadow:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:200px; transition:border-color .15s, background .15s; }
+.add-card:hover { border-color:var(--accent); background:rgba(139,58,0,.04); }
+.add-circle { width:44px; height:44px; border:2px solid var(--border-lt); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--muted); margin-bottom:8px; transition:all .15s; }
+.add-card:hover .add-circle { border-color:var(--accent); color:var(--accent); }
+.add-label { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); transition:color .15s; }
+.add-card:hover .add-label { color:var(--accent); }
+
+.page-footer { display:flex; align-items:center; justify-content:space-between; padding-top:20px; border-top:1px solid var(--border-lt); }
+.skip-link { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+.skip-link:hover { color:var(--accent); }
+
+/* MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(42,26,8,.6); z-index:500; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--bg); border:2px solid var(--border); box-shadow:var(--shadow-lg); padding:32px; width:100%; max-width:420px; position:relative; }
+.modal-box h3 { font-family:'Space Mono',monospace; font-size:18px; margin-bottom:6px; }
+.modal-box p  { font-size:12px; color:var(--muted); margin-bottom:20px; }
+.modal-close  { position:absolute; top:12px; right:14px; background:none; border:none; font-size:20px; cursor:pointer; color:var(--mid); }
+.fruit-opts { display:flex; gap:8px; margin-bottom:16px; }
+.fruit-opt { width:44px; height:44px; border:2px solid var(--border-lt); background:var(--bg); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:4px; transition:border-color .15s; }
+.fruit-opt img { width:28px; height:28px; image-rendering:pixelated; }
+.fruit-opt.sel { border-color:var(--accent); background:rgba(139,58,0,.07); }
+.fruit-label-sm { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:6px; display:block; }
+.modal-actions { display:flex; gap:10px; margin-top:16px; }
+.modal-actions button { flex:1; }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="step-badge">STEP 1 // SET UP YOUR TAGS</div>
+  <h1 class="page-title">PLANT YOUR CROPS</h1>
+  <p class="page-desc">Set your focus categories and weekly goals. Each tag earns its own fruit when you work.</p>
+
+  <div class="tags-grid" id="tagsGrid">
+    <!-- Default Tag 1 -->
+    <div class="tag-card">
+      <div class="tc-head">
+        <div class="tc-id"><img src="assets/pear.png" alt="">01_WORK</div>
+        <span style="font-size:10px;color:var(--muted)">——</span>
+      </div>
+      <div class="fl"><label>TAG</label><input type="text" value="Work" readonly></div>
+      <div class="fl"><label>DESCRIPTION</label><textarea readonly>Deep work sessions — projects, coding, tasks</textarea></div>
+      <div class="goal-wrap">
+        <label>WEEKLY GOAL (HRS)</label>
+        <div class="goal-ctrl">
+          <button class="goal-btn" onclick="changeGoal(this,-0.5)">−</button>
+          <div class="goal-val">0</div>
+          <button class="goal-btn" onclick="changeGoal(this,0.5)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Default Tag 2 -->
+    <div class="tag-card">
+      <div class="tc-head">
+        <div class="tc-id"><img src="assets/strawberry.png" alt="">02_READING</div>
+        <span style="font-size:10px;color:var(--muted)">——</span>
+      </div>
+      <div class="fl"><label>TAG</label><input type="text" value="Reading" readonly></div>
+      <div class="fl"><label>DESCRIPTION</label><textarea readonly>Focused reading and research</textarea></div>
+      <div class="goal-wrap">
+        <label>WEEKLY GOAL (HRS)</label>
+        <div class="goal-ctrl">
+          <button class="goal-btn" onclick="changeGoal(this,-0.5)">−</button>
+          <div class="goal-val">0</div>
+          <button class="goal-btn" onclick="changeGoal(this,0.5)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Default Tag 3 -->
+    <div class="tag-card">
+      <div class="tc-head">
+        <div class="tc-id"><img src="assets/apple.png" alt="">03_DRAWING</div>
+        <span style="font-size:10px;color:var(--muted)">——</span>
+      </div>
+      <div class="fl"><label>TAG</label><input type="text" value="Drawing" readonly></div>
+      <div class="fl"><label>DESCRIPTION</label><textarea readonly>Creative work — art, design, sketching</textarea></div>
+      <div class="goal-wrap">
+        <label>WEEKLY GOAL (HRS)</label>
+        <div class="goal-ctrl">
+          <button class="goal-btn" onclick="changeGoal(this,-0.5)">−</button>
+          <div class="goal-val">0</div>
+          <button class="goal-btn" onclick="changeGoal(this,0.5)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add new -->
+    <div class="tag-card add-card" id="addCard" onclick="openAddModal()">
+      <div class="add-circle">+</div>
+      <div class="add-label">ADD NEW TAG</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span class="skip-link" onclick="skipToFocus()">Skip this step →</span>
+    <button class="btn btn-rust" onclick="saveAndContinue()">SAVE & CONTINUE ▲</button>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h3>New Tag</h3>
+    <p>Create a new focus category.</p>
+    <span class="fruit-label-sm">CHOOSE FRUIT</span>
+    <div class="fruit-opts" id="fruitOpts">
+      <div class="fruit-opt sel" data-fruit="pear"       onclick="selFruit(this)"><img src="assets/pear.png" alt="pear"></div>
+      <div class="fruit-opt"     data-fruit="strawberry" onclick="selFruit(this)"><img src="assets/strawberry.png" alt="strawberry"></div>
+      <div class="fruit-opt"     data-fruit="apple"      onclick="selFruit(this)"><img src="assets/apple.png" alt="apple"></div>
+    </div>
+    <div class="fl"><label>TAG NAME</label><input type="text" id="newName" placeholder="e.g. Music"></div>
+    <div class="fl"><label>DESCRIPTION</label><textarea id="newDesc" placeholder="What is this tag for?"></textarea></div>
+    <div class="goal-wrap">
+      <label>WEEKLY GOAL (HRS)</label>
+      <div class="goal-ctrl" style="max-width:180px">
+        <button class="goal-btn" onclick="changeGoal(this,-0.5)">−</button>
+        <div class="goal-val" id="newGoal">0</div>
+        <button class="goal-btn" onclick="changeGoal(this,0.5)">+</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-rust"    onclick="addTag()">Add tag</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shared.js"></script>
+<script>
+if (!requireAuth()) throw new Error("Redirect");
+
+let customCount = 4;
+
+function changeGoal(btn, delta) {
+  const valEl = btn.parentElement.querySelector(".goal-val");
+  let v = parseFloat(valEl.textContent) || 0;
+  v = Math.max(0, Math.round((v + delta) * 2) / 2);
+  valEl.textContent = v;
+}
+
+function openAddModal() { document.getElementById("addModal").classList.add("open"); }
+function closeModal()   { document.getElementById("addModal").classList.remove("open"); document.getElementById("newName").value=""; document.getElementById("newDesc").value=""; document.getElementById("newGoal").textContent="0"; }
+function selFruit(el)  { document.querySelectorAll(".fruit-opt").forEach(o=>o.classList.remove("sel")); el.classList.add("sel"); }
+
+function addTag() {
+  const name = document.getElementById("newName").value.trim();
+  const desc = document.getElementById("newDesc").value.trim();
+  const goal = document.getElementById("newGoal").textContent;
+  const fruit= document.querySelector(".fruit-opt.sel")?.dataset.fruit || "pear";
+  if (!name) { alert("Please enter a tag name."); return; }
+  const id = "0" + customCount + "_" + name.toUpperCase().slice(0,6);
+  customCount++;
+  const card = document.createElement("div");
+  card.className = "tag-card";
+  card.innerHTML = `
+    <div class="tc-head">
+      <div class="tc-id"><img src="assets/${fruit}.png" alt="">${id}</div>
+      <button class="del-btn" onclick="this.closest('.tag-card').remove()">✕</button>
+    </div>
+    <div class="fl"><label>TAG</label><input type="text" value="${name}"></div>
+    <div class="fl"><label>DESCRIPTION</label><textarea>${desc}</textarea></div>
+    <div class="goal-wrap">
+      <label>WEEKLY GOAL (HRS)</label>
+      <div class="goal-ctrl">
+        <button class="goal-btn" onclick="changeGoal(this,-0.5)">−</button>
+        <div class="goal-val">${goal}</div>
+        <button class="goal-btn" onclick="changeGoal(this,0.5)">+</button>
+      </div>
+    </div>`;
+  document.getElementById("tagsGrid").insertBefore(card, document.getElementById("addCard"));
+  closeModal();
+}
+
+async function saveAndContinue() {
+  // Save weekly goals to backend tags
+  const cards = document.querySelectorAll(".tag-card:not(.add-card)");
+  const tags = await api("/api/tags");
+  if (!tags) return;
+  // Update goals for default tags
+  const defaultKeys = ["working","reading","drawing"];
+  cards.forEach((card, i) => {
+    const goalVal = parseFloat(card.querySelector(".goal-val")?.textContent || "0");
+    if (i < defaultKeys.length && tags[i]) {
+      api(`/api/tags/${tags[i].id}`, {
+        method: "PUT",
+        body: JSON.stringify({ name: tags[i].name, description: tags[i].description, weekly_goal_hours: goalVal })
+      });
+    }
+  });
+  window.location.href = "focus.html";
+}
+
+function skipToFocus() { window.location.href = "focus.html"; }
+</script>
+</body>
+</html>
+<style>
+@media (max-width: 900px) {
+  .tags-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .tags-grid { grid-template-columns: 1fr; }
+  .page-footer { flex-direction: column; gap: 12px; align-items: flex-start; }
+}
+</style>

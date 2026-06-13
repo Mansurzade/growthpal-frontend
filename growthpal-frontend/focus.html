@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthPal — Focus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/shared.css">
+<style>
+body { min-height:100vh; }
+.focus-wrap { max-width:960px; margin:0 auto; padding:32px 40px; }
+
+.page-title-row { display:flex; align-items:center; gap:10px; margin-bottom:24px; }
+.page-icon  { font-size:16px; }
+.page-title { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; }
+
+/* SESSION CARD */
+.session-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:20px; margin-bottom:20px; }
+.session-row  { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.tag-sel-wrap { display:flex; align-items:center; gap:8px; }
+.sel-lbl { font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+.tag-select-outer { position:relative; display:inline-block; }
+.tag-select-outer::after { content:'▾'; position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:9px; pointer-events:none; }
+.tag-select { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:7px 26px 7px 12px; border:2px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; outline:none; appearance:none; }
+.timer-wrap   { display:flex; align-items:center; gap:10px; margin-left:auto; }
+.timer-display { font-family:'Space Mono',monospace; font-size:36px; font-weight:700; letter-spacing:2px; }
+.timer-bars   { display:flex; gap:2px; align-items:center; }
+.t-bar { width:3px; height:18px; background:var(--accent); animation:tpulse 1.2s ease-in-out infinite; }
+.t-bar:nth-child(2) { animation-delay:.15s; height:24px; }
+.t-bar:nth-child(3) { animation-delay:.3s;  height:13px; }
+@keyframes tpulse { 0%,100%{opacity:.35} 50%{opacity:1} }
+.t-bars-paused .t-bar { animation:none; opacity:.2; }
+.main-btn { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:12px 20px; background:var(--green); color:var(--bg); border:2px solid var(--border); cursor:pointer; box-shadow:var(--shadow); display:flex; align-items:center; gap:7px; white-space:nowrap; }
+.main-btn.ending { background:var(--accent); }
+
+/* WEEKLY GOAL */
+.wg-section { margin-top:16px; }
+.wg-top  { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.wg-lbl  { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+.wg-edit-btn { background:none; border:none; cursor:pointer; color:var(--muted); font-size:12px; transition:color .15s; padding:0; }
+.wg-edit-btn:hover { color:var(--accent); }
+.wg-nums { font-family:'Space Mono',monospace; font-size:17px; font-weight:700; }
+.wg-sub  { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted); margin-left:6px; }
+.wg-bar-bg   { height:6px; background:var(--surface2); border:1px solid var(--border-lt); overflow:hidden; }
+.wg-bar-fill { height:100%; background:var(--green); transition:width .4s; }
+.edit-goal-row { display:none; align-items:center; gap:10px; margin-top:10px; padding:10px 14px; background:var(--surface2); border:1px solid var(--border-lt); flex-wrap:wrap; }
+.edit-goal-row.open { display:flex; }
+.eg-ctrl { display:flex; align-items:center; border:2px solid var(--border); }
+.eg-btn  { width:30px; height:30px; background:var(--surface); border:none; font-family:'Space Mono',monospace; font-size:14px; cursor:pointer; }
+.eg-btn:first-child { border-right:1px solid var(--border-lt); }
+.eg-btn:last-child  { border-left:1px solid var(--border-lt); }
+.eg-val  { width:52px; text-align:center; font-family:'Space Mono',monospace; font-size:14px; font-weight:700; }
+.eg-save   { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:7px 13px; background:var(--green); color:var(--bg); border:2px solid var(--border); cursor:pointer; }
+.eg-cancel { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:7px 13px; background:var(--surface); color:var(--mid); border:2px solid var(--border); cursor:pointer; }
+
+/* METRICS */
+.metrics-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
+.metric-card  { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:18px; }
+.metric-lbl   { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:9px; }
+.metric-val   { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; color:var(--accent); }
+.metric-bar   { height:7px; background:var(--surface2); border:1px solid var(--border-lt); overflow:hidden; margin:9px 0; }
+.metric-bar-fill { height:100%; background:var(--green); }
+.metric-desc  { font-size:12px; color:var(--muted); line-height:1.6; }
+
+/* SESSION RESULT */
+.result-card { background:var(--green-lt); border:2px solid var(--border); box-shadow:var(--shadow); padding:20px; margin-bottom:18px; display:none; }
+.result-card.show { display:block; }
+.result-title { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; margin-bottom:10px; }
+.result-row   { display:flex; gap:20px; flex-wrap:wrap; }
+.result-item  { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--mid); }
+.result-item span { font-family:'Space Mono',monospace; font-size:16px; font-weight:700; color:var(--text); display:block; margin-top:2px; }
+
+/* MAINTENANCE */
+.maintenance { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:18px; }
+.maint-head  { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.maint-lbl   { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+.tips-grid   { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
+.tip         { padding:12px; }
+.tip-title   { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; color:var(--accent); margin-bottom:4px; }
+.tip-text    { font-size:12px; color:var(--muted); line-height:1.55; }
+.view-logs   { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--accent); text-decoration:none; display:block; text-align:right; padding-top:10px; border-top:1px solid var(--border-lt); }
+.view-logs:hover { color:var(--accent2); }
+
+/* RESPONSIVE */
+@media (max-width:700px) {
+  .focus-wrap { padding:20px 16px; }
+  .session-row { flex-direction:column; align-items:flex-start; gap:12px; }
+  .timer-wrap  { margin-left:0; }
+  .timer-display { font-size:26px; }
+  .main-btn    { width:100%; justify-content:center; }
+  .metrics-grid { grid-template-columns:1fr; }
+  .tips-grid   { grid-template-columns:1fr; }
+  .edit-goal-row { flex-direction:column; align-items:flex-start; }
+}
+</style>
+</head>
+<body data-page="focus">
+
+<div class="focus-wrap">
+  <div class="page-title-row">
+    <span class="page-icon">⚙</span>
+    <h1 class="page-title">Focus Assistant</h1>
+  </div>
+
+  <!-- SESSION CARD -->
+  <div class="session-card">
+    <div class="session-row">
+      <div class="tag-sel-wrap">
+        <span class="sel-lbl">TAG</span>
+        <div class="tag-select-outer">
+          <select class="tag-select" id="tagSelect" onchange="updateTag()">
+            <option value="working">● WORK</option>
+            <option value="reading">● READING</option>
+            <option value="drawing">● DRAWING</option>
+          </select>
+        </div>
+      </div>
+      <div class="timer-wrap">
+        <span class="sel-lbl">RIPENING</span>
+        <span class="timer-display" id="timerDisplay">25:00</span>
+        <div class="timer-bars t-bars-paused" id="timerBars">
+          <div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div>
+        </div>
+      </div>
+      <button class="main-btn" id="mainBtn" onclick="toggleSession()">
+        ▶ START HARVEST
+      </button>
+    </div>
+
+    <!-- WEEKLY GOAL -->
+    <div class="wg-section">
+      <div class="wg-top">
+        <span class="wg-lbl">WEEKLY GOAL</span>
+        <div>
+          <span class="wg-nums" id="wgCurrent">0</span>
+          <span class="wg-sub">/ <span id="wgGoal">0</span> hrs</span>
+          <button class="wg-edit-btn" onclick="toggleEditGoal()" title="Edit">✎</button>
+        </div>
+      </div>
+      <div class="wg-bar-bg"><div class="wg-bar-fill" id="wgBar" style="width:0%"></div></div>
+      <div class="edit-goal-row" id="editGoalRow">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">GOAL:</span>
+        <div class="eg-ctrl">
+          <button class="eg-btn" onclick="changeEgVal(-0.5)">−</button>
+          <div class="eg-val" id="egVal">0</div>
+          <button class="eg-btn" onclick="changeEgVal(0.5)">+</button>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted)">hrs/week</span>
+        <button class="eg-save"   onclick="saveGoal()">SAVE</button>
+        <button class="eg-cancel" onclick="toggleEditGoal()">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESSION RESULT -->
+  <div class="result-card" id="resultCard">
+    <div class="result-title">Session complete! 🌱</div>
+    <div class="result-row">
+      <div class="result-item">FRUIT<span id="rFruit">—</span></div>
+      <div class="result-item">SPOTS EARNED<span id="rSpots">—</span></div>
+      <div class="result-item">FOCUS TIME<span id="rFocus">—</span></div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-lbl">SOIL QUALITY</div>
+      <div class="metric-val" id="soilVal">—</div>
+      <div class="metric-bar"><div class="metric-bar-fill" id="soilBar" style="width:0%"></div></div>
+      <p class="metric-desc" id="soilDesc">Start a session to see your focus quality.</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-lbl">HARVEST REPORT</div>
+      <div class="metric-val" id="reportTitle">—</div>
+      <p class="metric-desc" id="reportDesc">Your session insights will appear here.</p>
+    </div>
+  </div>
+
+  <!-- MAINTENANCE -->
+  <div class="maintenance">
+    <div class="maint-head">
+      <span class="maint-lbl">GARDEN MAINTENANCE &amp; RECOMMENDATIONS</span>
+    </div>
+    <div class="tips-grid">
+      <div class="tip">
+        <div class="tip-title">Quick Pruning</div>
+        <p class="tip-text">45 minutes of high-growth focus reached. Take a 10-minute rest to prevent burnout.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title" style="color:var(--green)">Irrigation</div>
+        <p class="tip-text">Drink water! Your brain needs hydration to keep thoughts flowing.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title">Seasonal Plan</div>
+        <p class="tip-text">Tidy your workspace before the next session for a better harvest.</p>
+      </div>
+    </div>
+    <a href="progress.html" class="view-logs">VIEW ALL HARVEST LOGS &amp; HISTORY →</a>
+  </div>
+</div>
+
+<script src="assets/shared.js"></script>
+<script>
+if (!requireAuth()) throw new Error("Redirect");
+
+let tags = [];
+let tagGoals = { working: 0, reading: 0, drawing: 0 };
+let sessionActive = false;
+let sessionId = null;
+let timerInterval = null;
+let seconds = 25 * 60;
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const res = await api("/api/tags");
+  if (res && Array.isArray(res)) {
+    tags = res;
+    const sel = document.getElementById("tagSelect");
+    sel.innerHTML = "";
+    tags.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t.key;
+      opt.textContent = "● " + t.name.toUpperCase();
+      sel.appendChild(opt);
+      tagGoals[t.key] = t.weekly_goal_hours || 0;
+    });
+    updateTag();
+  }
+
+  const active = await api("/api/sessions/active");
+  if (active?.active) {
+    sessionActive = true;
+    sessionId = active.session_id;
+    const started = new Date(active.started_at);
+    const elapsed = Math.floor((Date.now() - started.getTime()) / 1000);
+    const total   = active.duration_sec || 1500;
+    seconds = Math.max(0, total - elapsed);
+    startTimerUI();
+    document.getElementById("mainBtn").className = "main-btn ending";
+    document.getElementById("mainBtn").innerHTML = "■ END HARVEST";
+    if (active.tag_key) document.getElementById("tagSelect").value = active.tag_key;
+    updateTag();
+  }
+
+  loadMetrics();
+});
+
+async function loadMetrics() {
+  const stats = await api("/api/stats");
+  if (!stats) return;
+  const streak  = stats.streak_days || 0;
+  const weeklyH = stats.weekly_focus_hours || 0;
+  const soil = Math.min(100, 50 + streak * 2 + weeklyH * 2);
+  document.getElementById("soilVal").textContent  = Math.round(soil) + "%";
+  document.getElementById("soilBar").style.width  = soil + "%";
+  document.getElementById("soilDesc").textContent =
+    weeklyH > 5 ? "Focus stability is high. Your cognitive environment is thriving." :
+    "Keep building your sessions to improve focus quality.";
+  document.getElementById("reportTitle").textContent = "Week: " + weeklyH.toFixed(1) + "h";
+  document.getElementById("reportDesc").textContent  =
+    streak > 0 ? `${streak}-day streak active. Keep it going.` : "Start a session to build your streak.";
+  const tag  = document.getElementById("tagSelect").value;
+  const goal = tagGoals[tag] || 0;
+  document.getElementById("wgGoal").textContent    = goal;
+  document.getElementById("wgCurrent").textContent = weeklyH.toFixed(1);
+  if (goal > 0) document.getElementById("wgBar").style.width = Math.min(100, (weeklyH / goal) * 100) + "%";
+}
+
+function updateTag() {
+  const tag  = document.getElementById("tagSelect").value;
+  const goal = tagGoals[tag] || 0;
+  document.getElementById("wgGoal").textContent = goal;
+  document.getElementById("egVal").textContent  = goal;
+}
+
+async function toggleSession() {
+  if (!sessionActive) {
+    const tag    = document.getElementById("tagSelect").value;
+    const tagObj = tags.find(t => t.key === tag);
+    if (!tagObj) { alert("Tag not found."); return; }
+    const res = await api("/api/sessions/start", {
+      method: "POST",
+      body: JSON.stringify({ tag_id: tagObj.id, duration_sec: 25 * 60 })
+    });
+    if (!res || res.error) { alert(res?.error || "Error"); return; }
+    sessionId = res.session_id;
+    sessionActive = true;
+    seconds = 25 * 60;
+    startTimerUI();
+    document.getElementById("mainBtn").className = "main-btn ending";
+    document.getElementById("mainBtn").innerHTML = "■ END HARVEST";
+    document.getElementById("resultCard").classList.remove("show");
+  } else {
+    const res = await api("/api/sessions/end", { method: "POST", body: JSON.stringify({ session_id: sessionId }) });
+    sessionActive = false;
+    sessionId = null;
+    stopTimerUI();
+    seconds = 25 * 60;
+    document.getElementById("timerDisplay").textContent = "25:00";
+    document.getElementById("mainBtn").className = "main-btn";
+    document.getElementById("mainBtn").innerHTML = "▶ START HARVEST";
+    if (res?.fruit_size) {
+      document.getElementById("rFruit").textContent = res.fruit_size.charAt(0).toUpperCase() + res.fruit_size.slice(1);
+      document.getElementById("rSpots").textContent = "+" + res.spots_earned;
+      document.getElementById("rFocus").textContent = res.focus_min.toFixed(1) + " min";
+      document.getElementById("resultCard").classList.add("show");
+    }
+    loadMetrics();
+  }
+}
+
+function startTimerUI() {
+  document.getElementById("timerBars").classList.remove("t-bars-paused");
+  timerInterval = setInterval(() => {
+    if (seconds > 0) {
+      seconds--;
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      document.getElementById("timerDisplay").textContent =
+        String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    } else {
+      clearInterval(timerInterval);
+      if (sessionActive) toggleSession();
+    }
+  }, 1000);
+}
+
+function stopTimerUI() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  document.getElementById("timerBars").classList.add("t-bars-paused");
+}
+
+function toggleEditGoal() { document.getElementById("editGoalRow").classList.toggle("open"); }
+function changeEgVal(delta) {
+  const el = document.getElementById("egVal");
+  let v = parseFloat(el.textContent) || 0;
+  v = Math.max(0, Math.round((v + delta) * 2) / 2);
+  el.textContent = v;
+}
+async function saveGoal() {
+  const tag    = document.getElementById("tagSelect").value;
+  const tagObj = tags.find(t => t.key === tag);
+  const newGoal = parseFloat(document.getElementById("egVal").textContent) || 0;
+  if (tagObj) {
+    await api(`/api/tags/${tagObj.id}`, {
+      method: "PUT",
+      body: JSON.stringify({ name: tagObj.name, description: tagObj.description, weekly_goal_hours: newGoal })
+    });
+    tagGoals[tag] = newGoal;
+    tagObj.weekly_goal_hours = newGoal;
+  }
+  document.getElementById("wgGoal").textContent = newGoal;
+  toggleEditGoal();
+  loadMetrics();
+}
+</script>
+</body>
+</html>

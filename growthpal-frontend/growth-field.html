@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthPal — Growth Field</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/shared.css">
+<style>
+body { min-height:100vh; }
+.page-wrap { max-width:1100px; margin:0 auto; padding:40px; }
+.page-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:32px; }
+.eyebrow { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent2); margin-bottom:8px; }
+.page-header h1 { font-size:44px; letter-spacing:-1px; line-height:1; }
+.season-badge { font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent); border:2px solid var(--accent); padding:9px 16px; background:var(--surface); box-shadow:var(--shadow); white-space:nowrap; }
+
+/* LEVEL CARD */
+.level-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:28px; margin-bottom:22px; }
+.level-top { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:24px; }
+.level-id { display:flex; align-items:center; gap:16px; }
+.level-num { font-family:'Space Mono',monospace; font-weight:700; font-size:80px; line-height:.85; color:var(--accent); }
+.lv-sub  { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+.lv-name { font-family:'Space Mono',monospace; font-weight:700; font-size:22px; }
+.streak-badge { font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700; color:var(--accent); border:2px solid var(--border); background:var(--bg); padding:9px 14px; box-shadow:var(--shadow); white-space:nowrap; }
+.prog-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px; }
+.prog-lbl  { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+.prog-nums { font-family:'Space Mono',monospace; font-size:13px; font-weight:700; }
+.remain    { color:var(--accent); font-size:11px; margin-left:8px; }
+.prog-bar  { background:var(--bg); border:2px solid var(--border); height:18px; overflow:hidden; margin-bottom:14px; }
+.prog-fill { height:100%; background:var(--green); transition:width 1s ease; }
+.fruits-row { display:flex; gap:9px; flex-wrap:wrap; }
+.fruit-chip { display:flex; align-items:center; gap:5px; padding:4px 9px; border:2px solid var(--border); background:var(--bg); font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:var(--mid); }
+.fruit-chip img { width:14px; height:14px; image-rendering:pixelated; }
+
+/* STATS ROW */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); border:2px solid var(--border); box-shadow:var(--shadow); margin-bottom:22px; }
+.stat-c { background:var(--surface); padding:20px; border-right:1px solid var(--border-lt); }
+.stat-c:last-child { border-right:none; }
+.stat-n { font-family:'Space Mono',monospace; font-size:28px; font-weight:700; color:var(--text); line-height:1; margin-bottom:5px; }
+.stat-l { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+
+/* LEADERBOARD */
+.lb-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); margin-bottom:22px; }
+.lb-head { padding:18px 22px 0; }
+.lb-title-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.lb-title  { font-family:'Space Mono',monospace; font-size:20px; font-weight:700; }
+.lb-season { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--accent2); }
+.lb-tabs { display:flex; border-bottom:2px solid var(--border-lt); }
+.lb-tab { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:9px 18px; border:none; background:transparent; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .15s; }
+.lb-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.lb-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; text-align:left; padding:11px 14px; border-bottom:2px solid var(--border); color:var(--accent); }
+td { padding:12px 14px; font-size:12px; border-bottom:1px solid var(--border-lt); }
+td.rank { font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--accent2); width:40px; }
+td.uname { font-family:'JetBrains Mono',monospace; font-size:11px; }
+.you-badge { font-size:8px; background:var(--accent); color:var(--bg); padding:1px 5px; margin-left:5px; vertical-align:middle; font-family:'JetBrains Mono',monospace; font-weight:700; letter-spacing:1px; }
+tr.you-row { background:rgba(139,58,0,.07); }
+tr.you-row td { color:var(--accent); font-weight:600; }
+.lb-note { padding:12px 22px; font-size:11px; color:var(--muted); border-top:1px solid var(--border-lt); font-style:italic; }
+.empty-row td { text-align:center; color:var(--muted); padding:28px; font-size:13px; }
+
+/* MILESTONES */
+.ms-card { background:var(--surface); border:2px solid var(--border); box-shadow:var(--shadow); padding:22px; }
+.ms-title { font-family:'Space Mono',monospace; font-size:16px; font-weight:700; margin-bottom:18px; }
+.ms-grid { display:flex; flex-wrap:wrap; gap:7px; }
+.ms { padding:7px 12px; border:2px solid var(--border-lt); font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:.5px; background:var(--bg); color:var(--muted); }
+.ms.reached { background:var(--green-lt); border-color:var(--green); color:var(--green); }
+.ms.current { background:var(--accent); border-color:var(--border); color:var(--bg); }
+.ms.next    { border-color:var(--accent2); color:var(--accent); }
+</style>
+</head>
+<body data-page="growth-field">
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">// GROWTH FIELD</div>
+      <h1>Global Field</h1>
+    </div>
+    <div class="season-badge">SEASON: SPRING HARVEST</div>
+  </div>
+
+  <!-- LEVEL CARD -->
+  <div class="level-card reveal">
+    <div class="level-top">
+      <div class="level-id">
+        <div class="level-num" id="lvlNum">1</div>
+        <div>
+          <div class="lv-sub">CURRENT LEVEL</div>
+          <div class="lv-name" id="lvlName">SEEDLING</div>
+          <span class="tier-badge tier-1" id="lvlBadge" style="margin-top:7px;display:inline-block">SEEDLING</span>
+        </div>
+      </div>
+      <div class="streak-badge" id="streakBadge">🔥 0 day streak</div>
+    </div>
+    <div class="prog-head">
+      <span class="prog-lbl">Garden progress</span>
+      <span class="prog-nums" id="progNums">0 / 10 spots <span class="remain" id="progRemain">10 left →</span></span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="fruits-row" id="fruitsRow">
+      <div class="fruit-chip"><img src="assets/pear.png" alt="">×0 Work</div>
+      <div class="fruit-chip"><img src="assets/strawberry.png" alt="">×0 Reading</div>
+      <div class="fruit-chip"><img src="assets/apple.png" alt="">×0 Drawing</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row reveal">
+    <div class="stat-c"><div class="stat-n" id="statFruits">0</div><div class="stat-l">Total fruits — all time</div></div>
+    <div class="stat-c"><div class="stat-n" id="statStreak">0 days</div><div class="stat-l">Longest streak ever</div></div>
+    <div class="stat-c"><div class="stat-n" id="statHours">0</div><div class="stat-l">Total focus hours</div></div>
+    <div class="stat-c"><div class="stat-n" id="statWeekly">0h</div><div class="stat-l">Weekly average</div></div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="lb-card reveal">
+    <div class="lb-head">
+      <div class="lb-title-row">
+        <h2 class="lb-title">Global Field</h2>
+        <span class="lb-season">SEASON: SPRING HARVEST</span>
+      </div>
+      <div class="lb-tabs">
+        <button class="lb-tab active" onclick="switchLbTab(this,'weekly')">WEEKLY</button>
+        <button class="lb-tab" onclick="switchLbTab(this,'alltime')">ALL TIME</button>
+      </div>
+    </div>
+    <div class="lb-wrap">
+      <table><thead><tr><th>RANK</th><th>GROWER</th><th>LEVEL</th><th>STREAK</th><th>WEEKLY FOCUS</th><th>SCORE</th></tr></thead>
+      <tbody id="lbBody"><tr class="empty-row"><td colspan="6">Loading leaderboard…</td></tr></tbody></table>
+    </div>
+    <div class="lb-note">Only verified (camera-enabled) users appear on the leaderboard. You can still earn fruit without a camera — you just won't appear here.</div>
+  </div>
+
+  <!-- MILESTONES -->
+  <div class="ms-card reveal">
+    <div class="ms-title">Streak Milestones</div>
+    <div class="ms-grid" id="msGrid"></div>
+  </div>
+</div>
+
+<script src="assets/shared.js"></script>
+<script>
+if (!requireAuth()) throw new Error("Redirect");
+
+const MILESTONES = [1,3,7,14,21,30,45,60,90,120,180,365,730];
+let currentStreak = 0;
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const [stats, lb] = await Promise.all([api("/api/stats"), api("/api/leaderboard")]);
+  if (stats) renderStats(stats);
+  if (lb)    renderLb(lb, "weekly");
+  renderMilestones();
+});
+
+function renderStats(stats) {
+  const level = stats.level || 1;
+  const streak = stats.streak_days || 0;
+  const total  = stats.total_spots || 0;
+  currentStreak = streak;
+
+  const tier = getLevelTier(level);
+  document.getElementById("lvlNum").textContent   = level;
+  document.getElementById("lvlName").textContent  = tier.name;
+  document.getElementById("lvlBadge").textContent = tier.name;
+  document.getElementById("lvlBadge").className   = "tier-badge " + tier.cls;
+  document.getElementById("streakBadge").textContent = `🔥 ${streak} day${streak!==1?"s":""} streak`;
+
+  // Progress within current level
+  const levelTarget = level * 10;
+  let accumulated = 0;
+  for (let l = 1; l < level; l++) accumulated += l * 10;
+  const inLevel = total - accumulated;
+  const pct = Math.min(100, (inLevel / levelTarget) * 100);
+  const remaining = levelTarget - inLevel;
+  document.getElementById("progNums").innerHTML = `${inLevel} / ${levelTarget} spots <span class="remain" id="progRemain">${remaining} left →</span>`;
+  setTimeout(() => { document.getElementById("progFill").style.width = pct + "%"; }, 300);
+
+  // Fruits from sessions
+  const sessions = stats.recent_sessions || [];
+  const pear  = sessions.filter(s=>s.tag_key==="working"&&s.fruit_count>0).length;
+  const berry = sessions.filter(s=>s.tag_key==="reading"&&s.fruit_count>0).length;
+  const apple = sessions.filter(s=>s.tag_key==="drawing"&&s.fruit_count>0).length;
+  document.getElementById("fruitsRow").innerHTML = `
+    <div class="fruit-chip"><img src="assets/pear.png" alt="">×${pear} Work</div>
+    <div class="fruit-chip"><img src="assets/strawberry.png" alt="">×${berry} Reading</div>
+    <div class="fruit-chip"><img src="assets/apple.png" alt="">×${apple} Drawing</div>
+    <div class="fruit-chip">🔥 ${streak} day streak</div>`;
+
+  document.getElementById("statFruits").textContent  = total;
+  document.getElementById("statStreak").textContent  = streak + " days";
+  document.getElementById("statHours").textContent   = stats.weekly_focus_hours?.toFixed(1) || "0";
+  document.getElementById("statWeekly").textContent  = (stats.weekly_focus_hours/7||0).toFixed(1) + "h";
+}
+
+function renderLb(rows, mode) {
+  const tbody = document.getElementById("lbBody");
+  if (!rows || rows.length === 0) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">No one on the leaderboard yet. Be the first!</td></tr>`;
+    return;
+  }
+  const me = getUser();
+  tbody.innerHTML = rows.map(r => `
+    <tr class="${r.username===me?"you-row":""}">
+      <td class="rank">${r.rank}</td>
+      <td class="uname">${r.username}${r.username===me?'<span class="you-badge">YOU</span>':""}</td>
+      <td><span class="tier-badge ${getLevelTier(r.level).cls}">${getLevelTier(r.level).name}</span></td>
+      <td>${r.streak_days} days</td>
+      <td>${parseFloat(r.weekly_hours||0).toFixed(1)} hrs</td>
+      <td style="font-family:'Space Mono',monospace;font-weight:700">${r.xal}</td>
+    </tr>`).join("");
+}
+
+function switchLbTab(el, mode) {
+  document.querySelectorAll(".lb-tab").forEach(t=>t.classList.remove("active"));
+  el.classList.add("active");
+  api("/api/leaderboard").then(lb => { if(lb) renderLb(lb, mode); });
+}
+
+function renderMilestones() {
+  const grid = document.getElementById("msGrid");
+  grid.innerHTML = MILESTONES.map(m => {
+    let cls = "ms";
+    if (currentStreak >= m)          cls += " reached";
+    else if (currentStreak === m-1)  cls += " next";
+    else if (m === MILESTONES.find(x => x > currentStreak)) cls += " next";
+    return `<div class="${cls}">${m} day${m>1?"s":""} ${cls.includes("reached")?"✓":""}</div>`;
+  }).join("");
+}
+</script>
+</body>
+</html>
+<style>
+@media (max-width: 900px) {
+  .page-header { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .level-top { flex-direction: column; gap: 14px; }
+  .level-num { font-size: 56px; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .stat-c:nth-child(2) { border-right: none; }
+  .stat-c:nth-child(3) { border-top: 1px solid var(--border-lt); }
+  .lb-table-wrap { overflow-x: auto; }
+  table { min-width: 500px; }
+}
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .stat-c { border-right: none; border-bottom: 1px solid var(--border-lt); }
+  .level-id { flex-direction: column; align-items: flex-start; }
+  .ms-grid { gap: 5px; }
+}
+</style>
